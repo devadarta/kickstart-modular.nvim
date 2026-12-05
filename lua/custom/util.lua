@@ -1,28 +1,28 @@
 -- ===========================================================================
--- Usefull funcions that are used in others lua files
+-- usefull funcions that are used in others lua files
 -- ===========================================================================
-local M = {}
+local m = {}
 
-function M.run_copy(exp, msg)
+function m.run_copy(exp, msg)
   vim.fn.setreg('+', vim.fn.expand(exp))
   print(msg)
 end
 
-function M.close_or_quit()
-  -- This was necessary because the plugin Noice create window to show the message and therefore function vim.api.nvim_list_wins() doesn't work properly
+function m.close_or_quit()
+  -- this was necessary because the plugin noice create window to show the message and therefore function vim.api.nvim_list_wins() doesn't work properly
   xpcall(function() vim.cmd 'close' end, function() vim.cmd 'quit' end)
 end
 
 -- ===========================================================================
--- Tab
+-- tab
 -- ===========================================================================
-function M.open_file_tab()
-  vim.ui.input({ prompt = 'File to open in new tab: ', completion = 'file' }, function(input)
+function m.open_file_tab()
+  vim.ui.input({ prompt = 'file to open in new tab: ', completion = 'file' }, function(input)
     if input and input ~= '' then vim.cmd('tabnew ' .. vim.fn.fnameescape(input)) end
   end)
 end
 
-function M.move_tab_right()
+function m.move_tab_right()
   local tab_count = vim.fn.tabpagenr '$'
   if tab_count < 2 then return end
   if vim.fn.tabpagenr() == tab_count then
@@ -32,7 +32,7 @@ function M.move_tab_right()
   end
 end
 
-function M.move_tab_left()
+function m.move_tab_left()
   local tab_count = vim.fn.tabpagenr '$'
   if tab_count < 2 then return end
   if vim.fn.tabpagenr() == 1 then
@@ -43,7 +43,7 @@ function M.move_tab_left()
 end
 
 -- ===========================================================================
--- Terminal
+-- terminal
 -- ===========================================================================
 local terminal_state = {
   buf = nil,
@@ -51,7 +51,7 @@ local terminal_state = {
   is_open = false,
 }
 
-function M.floating_terminal()
+function m.floating_terminal()
   -- If terminal is already open, close it (toggle behavior)
   if terminal_state.is_open and vim.api.nvim_win_is_valid(terminal_state.win) then
     vim.api.nvim_win_close(terminal_state.win, false)
@@ -93,17 +93,8 @@ function M.floating_terminal()
   vim.api.nvim_set_hl(0, 'FloatingTermNormal', { bg = 'none' })
   vim.api.nvim_set_hl(0, 'FloatingTermBorder', { bg = 'none' })
 
-  -- Start terminal if not already running
-  local has_terminal = false
-  local lines = vim.api.nvim_buf_get_lines(terminal_state.buf, 0, -1, false)
-  for _, line in ipairs(lines) do
-    if line ~= '' then
-      has_terminal = true
-      break
-    end
-  end
-
-  if not has_terminal then vim.cmd('terminal ' .. (os.getenv 'SHELL' or '/bin/sh')) end
+  -- Start terminal if not already running (check buffer type instead of text lines)
+  if vim.bo[terminal_state.buf].buftype ~= 'terminal' then vim.cmd('terminal ' .. (os.getenv 'SHELL' or '/bin/sh')) end
 
   terminal_state.is_open = true
   vim.cmd 'startinsert'
@@ -121,14 +112,14 @@ function M.floating_terminal()
   })
 end
 
-function M.close_floating_terminal()
-  if terminal_state.is_open then
+function m.close_floating_terminal()
+  if terminal_state.is_open and vim.api.nvim_win_is_valid(terminal_state.win) then
     vim.api.nvim_win_close(terminal_state.win, false)
     terminal_state.is_open = false
   end
 end
 
-function M.bottom_terminal()
+function m.bottom_terminal()
   vim.cmd.vnew() -- Create new buffer
   vim.cmd('terminal ' .. (os.getenv 'SHELL' or '/bin/sh')) -- Open terminal on default shell
   vim.cmd 'startinsert' -- Start terminal on Insert Mode
@@ -137,4 +128,4 @@ function M.bottom_terminal()
   -- vim.bo.channel -- Used to get the terminal id to execute some command
 end
 
-return M
+return m

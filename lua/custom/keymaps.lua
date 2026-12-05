@@ -10,22 +10,22 @@ vk.set('n', '<leader>r', ':', { desc = 'Run command' })
 
 -- z0…z9 to open folds to a certain level
 for i = 0, 9 do
-  vk.set('n', 'z' .. i, ':set fdl=' .. i .. '<CR>', { noremap = true, silent = false })
+  vk.set('n', 'z' .. i, '<cmd>set fdl=' .. i .. '<CR>', { noremap = true, silent = false })
 end
 
 --
 -- [[ Based on Helix editor ]]
 --
-vk.set({'n','v'}, 'gh', '0', { desc = 'Goto line start' })
-vk.set({'n','v'}, 'gl', '$', { desc = 'Goto line end' })
-vk.set({'n','v'}, 'gs', '^', { desc = 'Goto line start non-blank character' })
+vk.set({ 'n', 'v' }, 'gh', '0', { desc = 'Goto line start' })
+vk.set({ 'n', 'v' }, 'gl', '$', { desc = 'Goto line end' })
+vk.set({ 'n', 'v' }, 'gs', '^', { desc = 'Goto line start non-blank character' })
 
 --
 -- [[ COPY PATH || COPY FILENAME ]]
 --
-vk.set('n', '<leader>cp', function() util.run_copy('%','Copied the relative path (with filename)') end, { desc = 'Copy relative path' })
+vk.set('n', '<leader>cp', function() util.run_copy('%', 'Copied the relative path (with filename)') end, { desc = 'Copy relative path' })
 vk.set('n', '<leader>cP', function() util.run_copy('%:p', 'Copied the absolute path (with filename)') end, { desc = 'Copy absolute path' })
-vk.set('n', '<leader>cf', function() util.run_copy('%:t','Copied the filename') end, { desc = 'Copy filename' })
+vk.set('n', '<leader>cf', function() util.run_copy('%:t', 'Copied the filename') end, { desc = 'Copy filename' })
 vk.set('n', '<leader>cr', function() util.run_copy('%:h', 'Copied the relative path without filename') end, { desc = 'Copy rel path w/o filename' })
 vk.set('n', '<leader>cR', function() util.run_copy('%:p:h', 'Copied the absolute path without filename') end, { desc = 'Copy abs path w/o filename' })
 
@@ -53,19 +53,18 @@ vk.set('v', '<', '<gv', { desc = 'Indent left and reselect' })
 vk.set('v', '>', '>gv', { desc = 'Indent right and reselect' })
 
 -- Move lines up/down
-vk.set({ 'n', 'x' }, '<M-j>', ':move +1<cr>', { desc = 'Move Line Down' })
-vk.set({ 'n', 'x' }, '<M-k>', ':move -2<cr>', { desc = 'Move Line Up' })
-vk.set('i', '<M-j>', '<C-o>:move +1<cr>', { desc = 'Move Line Down' })
-vk.set('i', '<M-k>', '<C-o>:move -2<cr>', { desc = 'Move Line Up' })
--- This dont work very well
-vk.set('v', '<M-j>', ":move '>+1<cr>gv=gv'", { desc = 'Move selection down' })
-vk.set('v', '<M-k>', ":move '<-2<cr>gv=gv'", { desc = 'Move selection up' })
+vk.set('n', '<M-j>', '<cmd>move +1<cr>==', { desc = 'Move line down' })
+vk.set('n', '<M-k>', '<cmd>move -2<cr>==', { desc = 'Move line up' })
+vk.set('i', '<M-j>', '<esc><cmd>move +1<cr>==gi', { desc = 'Move line down' })
+vk.set('i', '<M-k>', '<esc><cmd>move -2<cr>==gi', { desc = 'Move line up' })
+vk.set('x', '<M-j>', ":move '>+1<cr>gv=gv", { silent = true, desc = 'Move selection down' })
+vk.set('x', '<M-k>', ":move '<-2<cr>gv=gv", { silent = true, desc = 'Move selection up' })
 
 --
 -- [[ TERMINAL ]]
 --
 vk.set('n', '<leader>tt', util.floating_terminal, { noremap = true, silent = true, desc = 'Floating terminal' })
-vk.set('t', '<Esc>', util.close_floating_terminal, { noremap = true, silent = true, desc = 'Close floating terminal from terminal mode' })
+vk.set('t', '<Esc><Esc>', util.close_floating_terminal, { noremap = true, silent = true, desc = 'Close floating terminal from terminal mode' })
 vk.set('n', '<leader>tT', util.bottom_terminal, { desc = 'Bottom terminal' })
 vim.api.nvim_set_keymap('t', '<C-n>', '<C-\\><C-n>', { noremap = true, silent = true, desc = 'Normal mode on terminal' })
 
@@ -75,13 +74,13 @@ vim.api.nvim_set_keymap('t', '<C-n>', '<C-\\><C-n>', { noremap = true, silent = 
 local opts = { silent = true }
 
 -- New/Creation/Close
-vk.set('n', '<leader><Tab>i', ':tabnew<CR>', vim.tbl_extend('force', opts, { desc = 'Insert empty Tab' }))
+vk.set('n', '<leader><Tab>i', '<cmd>tabnew<CR>', vim.tbl_extend('force', opts, { desc = 'Insert empty Tab' }))
 vk.set('n', '<leader><Tab>o', util.open_file_tab, { desc = 'Open in new Tab' })
-vk.set('n', '<leader><Tab>c', ':tabclose<CR>', vim.tbl_extend('force', opts, { desc = 'Close Tab' }))
+vk.set('n', '<leader><Tab>c', '<cmd>tabclose<CR>', vim.tbl_extend('force', opts, { desc = 'Close Tab' }))
 
 -- Navigation
-vk.set('n', '<A-l>', ':tabnext<CR>', vim.tbl_extend('force', opts, { desc = 'Go to next Tab' })) -- Built-in gt
-vk.set('n', '<A-h>', ':tabprevious<CR>', vim.tbl_extend('force', opts, { desc = 'Go to previous Tab' })) -- Built-in gT
+vk.set('n', '<A-l>', '<cmd>tabnext<CR>', vim.tbl_extend('force', opts, { desc = 'Go to next Tab' })) -- Built-in gt
+vk.set('n', '<A-h>', '<cmd>tabprevious<CR>', vim.tbl_extend('force', opts, { desc = 'Go to previous Tab' })) -- Built-in gT
 vk.set('n', '<leader><Tab>t', 'g<Tab>', vim.tbl_extend('force', opts, { desc = 'Go to last accessed Tab' }))
 vk.set('n', '<leader><Tab><Tab>', 'g<Tab>', vim.tbl_extend('force', opts, { desc = 'Go to last accessed Tab' }))
 

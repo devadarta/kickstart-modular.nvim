@@ -40,8 +40,10 @@ vim.api.nvim_create_autocmd('TermOpen', {
 vim.api.nvim_create_autocmd('BufWritePre', {
   group = augroup,
   desc = 'Create parent directories when saving',
-  callback = function()
-    local dir = vim.fn.expand '<afile>:p:h'
+  callback = function(event)
+    if event.match:match '^%w%w+:[\\/][\\/]' then return end
+    local file = vim.uv.fs_realpath(event.match) or event.match
+    local dir = vim.fn.fnamemodify(file, ':p:h')
     if vim.fn.isdirectory(dir) == 0 then
       vim.fn.mkdir(dir, 'p')
       vim.notify('Created directory: ' .. dir, vim.log.levels.INFO)
@@ -51,6 +53,7 @@ vim.api.nvim_create_autocmd('BufWritePre', {
 
 -- Spellchek in Markdown, text and no filetypes
 vim.api.nvim_create_autocmd('FileType', {
+  group = augroup,
   pattern = { 'markdown', 'text', '' },
   callback = function()
     vim.opt_local.wrap = true

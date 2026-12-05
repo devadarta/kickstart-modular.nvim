@@ -1,6 +1,14 @@
 -- Enable faster startup by caching compiled Lua modules
 vim.loader.enable()
 
+-- ===========================================================================
+-- Disable netrw (native file explorer).
+-- NOTE: This must be at the beginning to ensure won't be started
+-- while options.lua is loading.
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+-- ===========================================================================
+
 -- Set <space> as the leader key
 -- See `:help mapleader`
 --  NOTE: Must happen before plugins are loaded (otherwise wrong leader will be used)
@@ -74,7 +82,7 @@ vim.o.inccommand = 'split'
 vim.o.cursorline = true
 
 -- Minimal number of screen lines to keep above and below the cursor.
-vim.o.scrolloff = 10
+vim.o.scrolloff = 6
 
 -- if performing an operation that would fail due to unsaved changes in the buffer (like `:q`),
 -- instead raise a dialog asking if you wish to save the current file(s)
